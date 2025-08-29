@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Remesas Galactic</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #1e3c72, #2a5298);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .form-section {
+            padding: 30px;
+        }
+
+        .section-title {
+            color: #1e3c72;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            flex: 1;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .currency-selector {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .currency-btn {
+            padding: 10px 20px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .currency-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 20px 0;
+            transition: transform 0.3s;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .results {
+            background: #f8f9ff;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+            font-weight: bold;
+            font-size: 1.2em;
+            color: #1e3c72;
+        }
+
+        .status {
+            text-align: center;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        .status.approved {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.pending {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .receipt {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .receipt.show {
+            display: block;
+        }
+
+        .receipt-header {
+            text-align: center;
+            border-bottom: 2px solid #1e3c72;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .receipt-number {
+            background: #1e3c72;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                flex-direction: column;
+            }
+            
+            .currency-selector {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌟 Galactic Remesas</h1>
+            <p>Sistema Automatizado de Envío de Dinero</p>
+        </div>
+
+        <form id="remesaForm" class="form-section">
+            <div class="section-title">📝 Datos del Emisor</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Nombre Completo</label>
+                    <input type="text" id="emisorNombre" required placeholder="Ej: Juan Pérez">
+                </div>
+                <div class="form-group">
+                    <label>RUT/Cédula</label>
+                    <input type="text" id="emisorRut" required placeholder="Ej: 12.345.678-9">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="emisorEmail" required placeholder="juan@email.com">
+                </div>
+                <div class="form-group">
+                    <label>Teléfono</label>
+                    <input type="tel" id="emisorTelefono" required placeholder="+56 9 1234 5678">
+                </div>
+            </div>
+
+            <div class="section-title">👤 Datos del Beneficiario</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Nombre Completo</label>
+                    <input type="text" id="beneficiarioNombre" required placeholder="Ej: María González">
+                </div>
+                <div class="form-group">
+                    <label>Documento</label>
+                    <input type="text" id="beneficiarioDoc" required placeholder="Documento de identidad">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>País de Destino</label>
+                    <select id="paisDestino" required>
+                        <option value="">Seleccionar país</option>
+                        <option value="USA">Estados Unidos</option>
+                        <option value="EUR">Zona Euro</option>
+                        <option value="VEN">Venezuela</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Teléfono</label>
+                    <input type="tel" id="beneficiarioTelefono" placeholder="Teléfono del beneficiario">
+                </div>
+            </div>
+
+            <div class="section-title">💰 Detalles de la Transacción</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Monto en Pesos Chilenos (CLP)</label>
+                    <input type="number" id="monto" required placeholder="100000" min="1000">
+                </div>
+                <div class="form-group">
+                    <label>Moneda de Destino</label>
+                    <div class="currency-selector">
+                        <button type="button" class="currency-btn" data-currency="USD">🇺🇸 USD</button>
+                        <button type="button" class="currency-btn" data-currency="EUR">🇪🇺 EUR</button>
+                        <button type="button" class="currency-btn" data-currency="VES">🇻🇪 VES</button>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="calculate-btn">🚀 Procesar Remesa</button>
+        </form>
+
+        <div id="results" class="results">
+            <div class="section-title">📊 Resumen de la Operación</div>
+            <div class="result-item">
+                <span>Monto Original:</span>
+                <span id="montoOriginal"></span>
+            </div>
+            <div class="result-item">
+                <span>Comisión (0.10%):</span>
+                <span id="comision"></span>
+            </div>
+            <div class="result-item">
+                <span>Tasa de Cambio:</span>
+                <span id="tasaCambio"></span>
+            </div>
+            <div class="result-item">
+                <span>Monto Final:</span>
+                <span id="montoFinal"></span>
+            </div>
+            <div id="statusDiv" class="status">
+                <span id="statusText"></span>
+            </div>
+        </div>
+
+        <div id="receipt" class="receipt">
+            <div class="receipt-header">
+                <h3>🧾 COMPROBANTE DE REMESA</h3>
+                <div class="receipt-number" id="receiptNumber"></div>
+            </div>
+            <div id="receiptContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Tasas de cambio simuladas
+        const tasasCambio = {
+            USD: 900,   // CLP por USD
+            EUR: 1000,  // CLP por EUR
+            VES: 0.25   // CLP por VES (Bolívar muy devaluado)
+        };
+
+        let monedaSeleccionada = '';
+
+        // Manejo de selección de moneda
+        document.querySelectorAll('.currency-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.currency-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                monedaSeleccionada = this.dataset.currency;
+            });
+        });
+
+        // Procesamiento del formulario
+        document.getElementById('remesaForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!monedaSeleccionada) {
+                alert('Por favor selecciona una moneda de destino');
+                return;
+            }
+
+            // Obtener datos del formulario
+            const monto = parseFloat(document.getElementById('monto').value);
+            const emisorNombre = document.getElementById('emisorNombre').value;
+            const beneficiarioNombre = document.getElementById('beneficiarioNombre').value;
+            
+            // Cálculos (siguiendo el algoritmo)
+            const comision = monto * 0.001; // 0.10%
+            const montoNeto = monto - comision;
+            const tasa = tasasCambio[monedaSeleccionada];
+            const montoFinal = montoNeto / tasa;
+            
+            // Determinar estado (lógica de aprobación)
+            let estado, statusClass;
+            if (monto > 500000) {
+                estado = "PENDIENTE DE REVISIÓN MANUAL";
+                statusClass = "pending";
+            } else {
+                estado = "APROBADO AUTOMÁTICAMENTE";
+                statusClass = "approved";
+            }
+            
+            // Mostrar resultados
+            document.getElementById('montoOriginal').textContent = `$${monto.toLocaleString()} CLP`;
+            document.getElementById('comision').textContent = `$${comision.toLocaleString()} CLP`;
+            document.getElementById('tasaCambio').textContent = `1 ${monedaSeleccionada} = ${tasa} CLP`;
+            document.getElementById('montoFinal').textContent = `${montoFinal.toFixed(2)} ${monedaSeleccionada}`;
+            
+            const statusDiv = document.getElementById('statusDiv');
+            statusDiv.className = `status ${statusClass}`;
+            document.getElementById('statusText').textContent = estado;
+            
+            document.getElementById('results').classList.add('show');
+            
+            // Generar comprobante
+            const numeroTransaccion = 'GAL' + Date.now().toString().slice(-8);
+            const fecha = new Date().toLocaleDateString('es-CL');
+            
+            document.getElementById('receiptNumber').textContent = `#${numeroTransaccion}`;
+            document.getElementById('receiptContent').innerHTML = `
+                <div class="result-item"><strong>Fecha:</strong> <span>${fecha}</span></div>
+                <div class="result-item"><strong>Emisor:</strong> <span>${emisorNombre}</span></div>
+                <div class="result-item"><strong>Beneficiario:</strong> <span>${beneficiarioNombre}</span></div>
+                <div class="result-item"><strong>Monto Original:</strong> <span>$${monto.toLocaleString()} CLP</span></div>
+                <div class="result-item"><strong>Comisión:</strong> <span>$${comision.toLocaleString()} CLP</span></div>
+                <div class="result-item"><strong>Monto Final:</strong> <span>${montoFinal.toFixed(2)} ${monedaSeleccionada}</span></div>
+                <div class="result-item"><strong>Estado:</strong> <span>${estado}</span></div>
+            `;
+            
+            document.getElementById('receipt').classList.add('show');
+            
+            // Simular almacenamiento en sesión
+            const transaccion = {
+                numero: numeroTransaccion,
+                emisor: emisorNombre,
+                beneficiario: beneficiarioNombre,
+                monto: monto,
+                comision: comision,
+                montoFinal: montoFinal,
+                moneda: monedaSeleccionada,
+                estado: estado,
+                fecha: fecha
+            };
+            
+            // Almacenar en memoria (simulando sesión)
+            if (!window.transacciones) window.transacciones = [];
+            window.transacciones.push(transaccion);
+            
+            console.log('Transacción almacenada:', transaccion);
+            alert(`✅ Remesa procesada exitosamente!\nNúmero de transacción: ${numeroTransaccion}`);
+        });
+
+        // Validación automática de RUT chileno (simplificada)
+        document.getElementById('emisorRut').addEventListener('blur', function() {
+            const rut = this.value.replace(/\./g, '').replace('-', '');
+            if (rut.length < 8) {
+                this.style.borderColor = '#e74c3c';
+            } else {
+                this.style.borderColor = '#27ae60';
+            }
+        });
+    </script>
+</body>
+</html>
